@@ -66,7 +66,7 @@ orchestrator, so in practice you rarely need to name a workflow skill yourself.
 | [`architecture-designer`](../plugins/adk-architecture/skills/architecture-designer/SKILL.md) | System design, from a single service to distributed microservices decomposition, deployment topology (VM/cloud/hybrid), ADRs |
 | [`solution-design-principles`](../plugins/adk-architecture/skills/solution-design-principles/SKILL.md) | SOLID, DRY/KISS/YAGNI, method decomposition (SLAP), Command-Query Separation/TOCTOU, Well-Architected pillars, 12-Factor, VM/cloud portability - judging whether a design/codebase follows sound engineering principles |
 | [`api-contract-skill`](../plugins/adk-backend/skills/api-contract-skill/SKILL.md) | REST/GraphQL/RPC/async message contract design, before implementation |
-| [`ui-ux-design-skill`](../plugins/adk-desktop/skills/ui-ux-design-skill/SKILL.md) | UI/UX design (usability, accessibility, responsive/cross-platform) before implementation |
+| [`ui-ux-design-skill`](../plugins/adk-desktop/skills/ui-ux-design-skill/SKILL.md) | UI/UX design (usability, accessibility, responsive/cross-platform, elevation as affordance: raised chip vs. flat badge) before implementation |
 | [`legacy-modernizer`](../plugins/adk-architecture/skills/legacy-modernizer/SKILL.md) | Legacy and inherited codebases: reverse-engineer a spec from an undocumented system, then plan the incremental migration (strangler fig, branch by abstraction) |
 | [`technical-proposal-writer`](../plugins/adk-architecture/skills/technical-proposal-writer/SKILL.md) | Writing/reviewing a technical proposal, RFC, or "đề xuất kỹ thuật" that argues a decision to stakeholders - problem, alternatives, risks, plan, timeline |
 
