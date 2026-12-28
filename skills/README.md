@@ -95,7 +95,7 @@ orchestrator, so in practice you rarely need to name a workflow skill yourself.
 | [`code-review-skill`](./code-review-skill/SKILL.md) | The proactive self-check Claude runs before reporting any code change done - checked by the `Stop` gate in [`hooks/`](../hooks/README.md) rather than left to memory |
 | [`independent-review`](./independent-review/SKILL.md) | Reviewing a PR/branch as a session that did NOT write it - against its intent and plan, then correctness via `code-review-skill`'s checklist, ending in a risk summary for the approver. Read-only, never approves. Runs in CI via [`ci/`](../ci/README.md) |
 | [`security-skill`](../plugins/adk-architecture/skills/security-skill/SKILL.md) | Implementing secure code - auth, input validation, hashing, OWASP prevention |
-| [`security-audit`](../plugins/adk-architecture/skills/security-audit/SKILL.md) | Auditing existing code/infrastructure for vulnerabilities into a report - read-only, carries no `Edit`/`Write` tool |
+| [`security-audit`](../plugins/adk-architecture/skills/security-audit/SKILL.md) | Auditing existing code/infrastructure for vulnerabilities into a report - `Edit`/`Write` are disallowed while it runs, and scans go through your own permission settings |
 | [`monitoring-expert`](../plugins/adk-backend/skills/monitoring-expert/SKILL.md) | Production observability - logging, metrics, tracing, alerting, capacity forecasting |
 | [`code-documenter`](../plugins/adk-architecture/skills/code-documenter/SKILL.md) | Docstrings/comments, API docs, doc sites, user guides - any language or framework |
 
@@ -112,11 +112,13 @@ orchestrator, so in practice you rarely need to name a workflow skill yourself.
 
 - **`description` is the trigger** - it's what Claude Code matches against, so it states both what the
   skill does and, where another skill could plausibly also match, why not that one instead.
-- **`references/` is progressive disclosure** - a skill's `SKILL.md` stays lean; deep detail (code
+- **`references/` is progressive disclosure** - a skill's `SKILL.md` stays lean, under 18,000
+  characters (compaction carries over only its first 5,000 tokens; `test_skill_size.py` checks it); deep detail (code
   patterns, decision tables, troubleshooting trees) lives in `references/*.md`, loaded only when the
   matching step is actually reached, listed in each skill's Reference Guide table.
 - **Frontmatter is what Claude Code reads** - `name`, `description`, and where a skill needs them
-  `hooks`, `argument-hint`, `allowed-tools`. Nothing else goes there: a field no tool reads and no
+  `hooks`, `argument-hint`, `allowed-tools` (pre-approves tools, it does not restrict them),
+  `disallowed-tools` (does restrict them). Nothing else goes there: a field no tool reads and no
   check enforces drifts unseen. How skills relate is stated where it is used - each skill's
   `## Boundaries` and the skills it tells the reader to read.
 - **Soft references to skills outside this plugin** - a `SKILL.md` may name a skill this plugin does

@@ -91,4 +91,6 @@ if [ "$MODE" = "block" ]; then
   exit 0
 fi
 
-warn "$MSG"
+# In warn mode the file is already being read, so sending Claude to bulk-reader for it
+# would pay twice. Point at the next one instead.
+warn "[bulk-read-gate] \`$REL\` is $LINES lines (over the $THRESHOLD-line threshold) and was read whole. Warning only - this read went ahead, so use it. For the next large file, pass \`offset\`/\`limit\` for the section you need, or dispatch the \`bulk-reader\` Task subagent with one specific question."

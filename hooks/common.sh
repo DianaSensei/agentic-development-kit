@@ -60,11 +60,25 @@ mode_of() {
 # json_str <text> - JSON-encode a string (quotes included).
 json_str() { printf '%s' "$1" | jq -Rs .; }
 
-# warn <text> - non-blocking advisory. systemMessage surfaces it in the
-# transcript; additionalContext is the field Claude reads where the event
-# supports it. Emitting both is deliberate: which one lands depends on the event.
+# warn <text> - non-blocking advisory, to both readers: systemMessage shows it to
+# the user, additionalContext puts it in Claude's context. Claude Code reads
+# additionalContext only inside hookSpecificOutput, next to the event's name; at
+# the top level it is dropped without an error, and the gate then warns nobody but
+# the user. On PreToolUse the tool call still goes ahead. On Stop, Claude gets one
+# more turn to act on it, so every Stop hook that warns must exit early when
+# `stop_hook_active` is true and speak once per state - never a loop.
 warn() {
-  jq -nc --arg m "$1" '{systemMessage: $m, additionalContext: $m}'
+  local event
+  event="$(jq_in '.hook_event_name')"
+  [ -n "$event" ] || notify_user "$1"   # run by hand, no event to answer to
+  jq -nc --arg m "$1" --arg e "$event" \
+    '{systemMessage: $m, hookSpecificOutput: {hookEventName: $e, additionalContext: $m}}'
+  exit 0
+}
+
+# notify_user <text> - a notice for the user alone; Claude does not see it.
+notify_user() {
+  jq -nc --arg m "$1" '{systemMessage: $m}'
   exit 0
 }
 
@@ -81,9 +95,12 @@ last_line_matching() {
 # last_user_message_line <transcript> - 1-based line number of the last
 # GENUINE user message. Tool results are also recorded as type "user" in the
 # transcript, so they're excluded - otherwise every tool call would look like
-# the start of a fresh request.
+# the start of a fresh request. So are entries Claude Code writes itself, marked
+# `"isMeta":true`: invoking a skill adds its SKILL.md that way, after the Skill
+# call, and counting it would hide the very read the skill gate looks for.
 last_user_message_line() {
-  grep -n '"type":"user"' "$1" 2>/dev/null | grep -v 'tool_result' | tail -n 1 | cut -d: -f1
+  grep -n '"type":"user"' "$1" 2>/dev/null | grep -v 'tool_result' | grep -v '"isMeta":true' \
+    | tail -n 1 | cut -d: -f1
 }
 
 # transcript_tail_from <transcript> <line-number-or-empty> - the transcript
