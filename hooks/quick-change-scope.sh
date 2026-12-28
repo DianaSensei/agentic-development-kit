@@ -65,4 +65,7 @@ if [ "$MODE" = "block" ]; then
   printf '%s\n' "$MSG" >&2
   exit 2
 fi
-warn "$MSG"
+# To the user only. This hook stays registered for the rest of the session once quick-change
+# has run, and does not yet know when the change has moved to another workflow - so telling
+# Claude would send a change already in the full workflow back to workflow-router.
+notify_user "$MSG"

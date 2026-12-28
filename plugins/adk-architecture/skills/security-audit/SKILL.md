@@ -1,17 +1,20 @@
 ---
 name: security-audit
 description: "Finds vulnerabilities in code or infrastructure that already exists and reports them with CVSS severity and remediation - SAST scans, dependency audits, secrets scanning, penetration testing, cloud/DevSecOps and compliance review. Read-only by design: it locates and rates, it does not fix. Use for any request to audit, scan, or review existing code, dependencies, or infrastructure for vulnerabilities. To write secure code while building a feature, use `security-skill`."
-allowed-tools: Read, Grep, Glob, Bash
+allowed-tools: Read, Grep, Glob
+disallowed-tools: Edit, Write, NotebookEdit
 ---
 
 # Security Audit
 
 Produces a findings report on code or infrastructure that already exists.
 
-**This skill cannot modify code, and that is deliberate** - its `allowed-tools` carries no
-`Edit`/`Write`, so an audit is structurally unable to turn into a silent rewrite. The report is the
-deliverable. Fixing what it finds is a separate, explicitly requested change (`security-skill` for the
-control itself, or the technical skill owning that code).
+**This skill does not modify code, and that is deliberate** - its `disallowed-tools` takes `Edit`,
+`Write` and `NotebookEdit` away while the audit runs, so it cannot turn into a silent rewrite. Shell
+commands are not pre-approved: each scan goes through the user's own permission settings, because the
+code under audit may not be trusted, and a shell can write files too - run only commands that read. The
+report is the deliverable. Fixing what it finds is a separate, explicitly requested change
+(`security-skill` for the control itself, or the technical skill owning that code).
 
 ## Workflow
 

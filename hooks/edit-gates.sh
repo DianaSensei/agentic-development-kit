@@ -153,5 +153,7 @@ $WARN_MSG}" '{
   exit 0
 fi
 
-[ -n "$WARN_MSG" ] && warn "$WARN_MSG"
+# In warn mode the edit goes ahead, so say so: Claude reads this next to the result.
+[ -n "$WARN_MSG" ] && warn "$WARN_MSG
+(Warning only - the edit was not stopped. Do the missing step now, then correct the edit if it needs it.)"
 exit 0
